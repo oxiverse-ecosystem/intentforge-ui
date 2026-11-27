@@ -155,7 +155,7 @@
     <div class="rail-foot">
       <a href="https://stitch.google.com/projects/15795196413537648124" target="_blank" rel="noopener">Stitch source project ↗</a>
       <a href="https://api.oxiverse.com/health" target="_blank" rel="noopener">Live gateway health ↗</a>
-      <div class="kbd" style="margin-top:10px"><b>1–5</b> switch screen · <b>↑ ↓</b> navigate</div>
+      <div class="kbd" style="margin-top:10px"><b>1–6</b> switch screen · <b>↑ ↓</b> navigate</div>
     </div>
   </aside>
 
@@ -181,6 +181,7 @@
 
 <script>
   const screens = [
+    { file: "app.html", name: "Live Console (API connected)", desc: "Real search, goals, API console and status" },
     { file: "01-search.html", name: "Search & Reasoning Inspector", desc: "Query, operator chips, results, intent/spell/geo rail" },
     { file: "02-media.html", name: "Media & Verticals", desc: "Images, videos, news and shopping surfaces" },
     { file: "03-goals.html", name: "Goals Engine & Roadmaps", desc: "Create, answer, phased roadmap, leaderboard" },
@@ -228,7 +229,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-    if (/^[1-5]$/.test(e.key)) select(Number(e.key) - 1);
+    if (/^[1-6]$/.test(e.key)) select(Number(e.key) - 1);
     else if (e.key === "ArrowDown") select(current + 1);
     else if (e.key === "ArrowUp") select(current - 1);
   });
