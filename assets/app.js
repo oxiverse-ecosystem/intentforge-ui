@@ -55,30 +55,40 @@ async function request(path, { method = 'GET', body, query = {}, anon = true } =
   if (apiKey) headers['x-api-key'] = apiKey;
   if (anon) headers['X-Anonymous-Owner'] = owner;
   const started = performance.now();
-  try {
-    const res = await fetch(urlFor(path, query), {
-      method, headers, body: body !== undefined ? JSON.stringify(body) : undefined
-    });
-    const raw = await res.text();
-    let data = raw;
-    try { data = JSON.parse(raw); } catch { /* text/plain endpoint */ }
-    const elapsed = Math.round(performance.now() - started);
-    log.push({ method, path, status: res.status, ms: elapsed });
-    if (log.length > 40) log.shift();
-    renderLog();
-    if (!res.ok) {
-      const msg = data && typeof data === 'object' ? (data.message || data.error || res.statusText) : raw.slice(0, 120);
-      const err = new Error(msg || `HTTP ${res.status}`);
-      err.status = res.status; err.data = data;
-      throw err;
+  // GETs are safe to replay after a transient 502/503/504 from the edge proxy.
+  // POSTs are never retried: goal creation is not idempotent.
+  const attempts = method === 'GET' ? 3 : 1;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch(urlFor(path, query), {
+        method, headers, body: body !== undefined ? JSON.stringify(body) : undefined
+      });
+      if (method === 'GET' && [502, 503, 504].includes(res.status) && attempt < attempts - 1) {
+        await res.text().catch(() => '');
+        await new Promise(r => setTimeout(r, 400 * (attempt + 1)));
+        continue;
+      }
+      const raw = await res.text();
+      let data = raw;
+      try { data = JSON.parse(raw); } catch { /* text/plain endpoint */ }
+      const elapsed = Math.round(performance.now() - started);
+      log.push({ method, path, status: res.status, ms: elapsed, attempt: attempt + 1 });
+      if (log.length > 40) log.shift();
+      renderLog();
+      if (!res.ok) {
+        const msg = data && typeof data === 'object' ? (data.message || data.error || res.statusText) : raw.slice(0, 120);
+        const err = new Error(msg || `HTTP ${res.status}`);
+        err.status = res.status; err.data = data;
+        throw err;
+      }
+      return { data, ms: elapsed, status: res.status, attempt: attempt + 1 };
+    } catch (e) {
+      const elapsed = Math.round(performance.now() - started);
+      log.push({ method, path, status: e.status || 'ERR', ms: elapsed });
+      if (log.length > 40) log.shift();
+      renderLog();
+      throw e;
     }
-    return { data, ms: elapsed, status: res.status };
-  } catch (e) {
-    const elapsed = Math.round(performance.now() - started);
-    log.push({ method, path, status: e.status || 'ERR', ms: elapsed });
-    if (log.length > 40) log.shift();
-    renderLog();
-    throw e;
   }
 }
 
