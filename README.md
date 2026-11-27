@@ -7,6 +7,15 @@ Static, high-fidelity UI prototype generated with [Google Stitch](https://stitch
 - **Stitch project:** https://stitch.google.com/projects/15795196413537648124
 - **Exported:** 2026-11-27 via Stitch → Export → `.zip`
 - **Design tokens:** see [DESIGN.md](DESIGN.md) (`Terminal Precision` palette)
+- **Live deployment:** https://intentforge-ui.vercel.app (Vercel project `intentforge-ui`, connected to this GitHub repo)
+
+## Deploying
+
+Pushes to this repo auto-deploy through Vercel. Manual deploy from a linked local checkout:
+
+```bash
+vercel deploy --prod --yes
+```
 
 ## Files
 
