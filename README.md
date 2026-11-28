@@ -2,7 +2,7 @@
 
 Standalone, UI-only repository for the IntentForge interface. The backend and API live in [oxiverse-ecosystem/intentforge](https://github.com/oxiverse-ecosystem/intentforge); this repo holds only frontend code.
 
-Two layers: a **live API-connected console** (`app.html`) and the original high-fidelity screens generated with [Google Stitch](https://stitch.google.com/) from a brief covering every IntentForge API surface.
+Two layers: the **live API-connected app at the root** (`index.html`) and the original high-fidelity screens generated with [Google Stitch](https://stitch.google.com/) from a brief covering every IntentForge API surface.
 
 - **Stitch project:** https://stitch.google.com/projects/15795196413537648124
 - **Exported:** 2026-11-27 via Stitch → Export → `.zip`
@@ -21,8 +21,9 @@ vercel deploy --prod --yes
 
 | File | Screen |
 |---|---|
-| `app.html` | **Live console** — search, verticals, reasoning trace, goals, API console, request log |
-| `index.html` | Navigator shell — switch screens, desktop/mobile viewport, keyboard `1–6` |
+| `index.html` | **Live app** — search, verticals, reasoning trace, goals, API console, system status |
+| `design.html` | Design navigator — switch Stitch screens, viewport toggle, keyboard `1–5` |
+| `app.html` | Redirect to `/` for older links |
 | `01-search.html` | Search + right-hand reasoning inspector (intent, spelling, negation, geo, `/inspect`) |
 | `02-media.html` | Images / Videos / News / Shopping verticals |
 | `03-goals.html` | Goal creation, Q&A, phased roadmap, leaderboard |
@@ -31,11 +32,12 @@ vercel deploy --prod --yes
 | `screens/*.png` | Stitch's original screen previews |
 | `vercel.json` | Same-origin `/api/*` rewrite to the live gateway (avoids CORS) |
 
-Open `app.html` through the Vercel deployment (or `vercel dev`) for live API calls. `index.html` opens directly as a design navigator; no build step is required.
+Open the site root (https://intentforge-ui.vercel.app/) for live API calls. `design.html` is the design navigator. No build step is required.
 
 ## Scope and caveats
 
-- `app.html` is wired to the gateway through the Vercel `/api/*` rewrite. Search, images/videos/news/shopping, introspection, goals and the API console all call live endpoints.
+- `index.html` is wired to the gateway through the Vercel `/api/*` rewrite. Search, images/videos/news/shopping, introspection, goals and the API console all call live endpoints.
+- The root app adds one-click examples, saved searches, a global search bar, structured reasoning summaries, a guided goal stepper, and copyable API responses.
 - `0*.html` are static design prototypes with illustrative sample data; their buttons are not wired.
 - Goals use a browser-generated anonymous owner ID. An optional API key is held in session storage only.
 - The generated HTML loads Inter, JetBrains Mono and Material Symbols from Google Fonts, so an internet connection is needed for exact typography/icons.
@@ -43,6 +45,6 @@ Open `app.html` through the Vercel deployment (or `vercel dev`) for live API cal
 
 ## Regenerating
 
-Edit the prompt in the Stitch project above and export again with **Export → .zip**. Replace the `0*.html` files and `DESIGN.md`; keep `index.html` if the screen filenames stay the same.
+Edit the prompt in the Stitch project above and export again with **Export → .zip**. Replace the `0*.html` files and `DESIGN.md`; keep `design.html` if the screen filenames stay the same.
 
-To iterate on the visual language without Stitch, change the CSS variables in `index.html` and the `:root` tokens inside each screen's HTML.
+To iterate on the live app's visual language, change the tokens in `assets/app.css`; the original screens keep their own inline styles.

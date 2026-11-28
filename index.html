@@ -1,242 +1,203 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>IntentForge UI — Stitch Prototype</title>
+<meta name="theme-color" content="#0f131c" />
+<title>IntentForge — Live UI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --ink: #080f17;
-    --panel: #0d1620;
-    --panel-2: #111d29;
-    --line: #1e2c3a;
-    --line-soft: #172431;
-    --text: #e8f1f5;
-    --muted: #8ba0ad;
-    --primary: #00e5b3;
-    --secondary: #38bdf8;
-    --tertiary: #f59e0b;
-    --radius: 10px;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0;
-    background: var(--ink);
-    color: var(--text);
-    font-family: Inter, system-ui, -apple-system, sans-serif;
-    font-size: 14px;
-    -webkit-font-smoothing: antialiased;
-  }
-  button, a { font: inherit; }
-  a { color: inherit; }
-
-  .shell { display: grid; grid-template-columns: 296px minmax(0, 1fr); height: 100vh; }
-
-  /* Left rail — operate surface, not a marketing sidebar */
-  .rail {
-    display: flex; flex-direction: column; min-height: 0;
-    background: var(--panel); border-right: 1px solid var(--line);
-  }
-  .brand {
-    display: flex; align-items: center; gap: 10px;
-    padding: 18px 18px 14px; border-bottom: 1px solid var(--line-soft);
-  }
-  .mark {
-    width: 30px; height: 30px; display: grid; place-items: center;
-    border: 1px solid var(--primary); color: var(--primary);
-    border-radius: 7px; font-family: var(--mono); font-size: 14px;
-  }
-  .brand-title { font-weight: 650; letter-spacing: -0.01em; }
-  .brand-sub { color: var(--muted); font-family: var(--mono); font-size: 10px; margin-top: 2px; }
-
-  .rail-label {
-    padding: 18px 18px 8px; color: var(--muted);
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-  }
-  .screens { list-style: none; margin: 0; padding: 0 10px; overflow-y: auto; }
-  .screen-btn {
-    width: 100%; display: grid; grid-template-columns: 28px 1fr; gap: 10px;
-    align-items: start; text-align: left; padding: 11px 10px;
-    background: transparent; color: var(--text); border: 1px solid transparent;
-    border-radius: var(--radius); cursor: pointer; transition: background .15s, border-color .15s;
-  }
-  .screen-btn:hover { background: var(--panel-2); }
-  .screen-btn[aria-current="true"] {
-    background: var(--panel-2); border-color: #294055;
-  }
-  .screen-btn[aria-current="true"] .num { color: var(--primary); border-color: var(--primary); }
-  .num {
-    font-family: var(--mono); font-size: 11px; color: var(--muted);
-    border: 1px solid var(--line); border-radius: 5px; text-align: center;
-    padding: 3px 0; line-height: 1;
-  }
-  .screen-name { font-size: 13px; font-weight: 550; letter-spacing: -0.005em; }
-  .screen-desc { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.4; }
-
-  .rail-foot { margin-top: auto; padding: 14px 18px 18px; border-top: 1px solid var(--line-soft); }
-  .rail-foot a { color: var(--muted); text-decoration: none; display: block; padding: 4px 0; font-size: 11px; }
-  .rail-foot a:hover { color: var(--primary); }
-  .kbd { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-  .kbd b { color: var(--text); font-weight: 500; }
-
-  /* Main canvas */
-  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .bar {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel);
-  }
-  .bar h1 { font-size: 14px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
-  .bar .meta { color: var(--muted); font-family: var(--mono); font-size: 10px; }
-  .bar .spacer { flex: 1; }
-  .btn {
-    border: 1px solid var(--line); background: transparent; color: var(--text);
-    border-radius: 7px; padding: 7px 11px; cursor: pointer; font-size: 12px;
-  }
-  .btn:hover { border-color: var(--primary); color: var(--primary); }
-  .btn.primary { border-color: var(--primary); color: var(--primary); }
-  .viewport { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
-  .viewport button {
-    border: 0; background: transparent; color: var(--muted); padding: 7px 10px; cursor: pointer; font-size: 11px;
-  }
-  .viewport button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); }
-
-  .stage {
-    flex: 1; min-height: 0; padding: 18px;
-    background:
-      radial-gradient(circle at 1px 1px, #162636 1px, transparent 0) 0 0 / 22px 22px,
-      var(--ink);
-    display: flex; justify-content: center; overflow: auto;
-  }
-  .frame-wrap {
-    width: 100%; max-width: 1440px; height: 100%;
-    background: #0a121b; border: 1px solid var(--line); border-radius: 12px;
-    overflow: hidden; box-shadow: 0 18px 60px rgba(0,0,0,.45);
-    transition: width .2s ease;
-  }
-  .frame-wrap.mobile { max-width: 420px; }
-  iframe { width: 100%; height: 100%; border: 0; display: block; background: #080f17; }
-
-  .notice {
-    padding: 9px 18px; border-top: 1px solid var(--line-soft); background: var(--panel);
-    color: var(--muted); font-size: 11px; font-family: var(--mono);
-  }
-  .notice b { color: var(--tertiary); font-weight: 500; }
-
-  @media (max-width: 900px) {
-    .shell { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); }
-    .rail { border-right: 0; border-bottom: 1px solid var(--line); }
-    .brand { padding: 10px 14px; }
-    .rail-label, .rail-foot, .screen-desc { display: none; }
-    .screens { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; }
-    .screen-btn { width: auto; display: flex; align-items: center; padding: 7px 10px; white-space: nowrap; }
-    .stage { padding: 8px; }
-    .notice { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-</style>
+<link rel="stylesheet" href="assets/app.css" />
 </head>
 <body>
+<a class="skip" href="#main-content">Skip to content</a>
 <div class="shell">
   <aside class="rail">
     <div class="brand">
       <div class="mark">&gt;_</div>
-      <div>
-        <div class="brand-title">IntentForge</div>
-        <div class="brand-sub">UI PROTOTYPE / STITCH</div>
-      </div>
+      <div><b>IntentForge</b><span>LIVE UI</span></div>
     </div>
-    <div class="rail-label">Screens</div>
-    <ul class="screens" id="screens"></ul>
+    <nav class="nav" aria-label="Sections">
+      <button data-view="search" aria-current="page"><span class="k">01</span>Search</button>
+      <button data-view="goals"><span class="k">02</span>Goals</button>
+      <button data-view="api"><span class="k">03</span>API Console</button>
+      <button data-view="status"><span class="k">04</span>Status</button>
+    </nav>
     <div class="rail-foot">
-      <a href="https://stitch.google.com/projects/15795196413537648124" target="_blank" rel="noopener">Stitch source project ↗</a>
-      <a href="https://api.oxiverse.com/health" target="_blank" rel="noopener">Live gateway health ↗</a>
-      <div class="kbd" style="margin-top:10px"><b>1–6</b> switch screen · <b>↑ ↓</b> navigate</div>
+      <div><span id="statusDot" class="dot"></span><span id="healthText" aria-live="polite">checking…</span></div>
+      <div><a href="design.html">→ Design reference</a></div>
     </div>
   </aside>
 
-  <main class="main">
-    <div class="bar">
-      <h1 id="title">Search &amp; Reasoning Inspector</h1>
-      <span class="meta" id="counter">01 / 05</span>
+  <main class="main" id="main-content">
+    <header class="topbar">
+      <h1 id="view-name">Search</h1>
+      <form class="global-search" id="globalSearchForm" role="search">
+        <input type="search" id="globalQ" name="global_q" placeholder="Search from anywhere…" aria-label="Global search" autocomplete="off" />
+        <button class="btn" type="submit">Go</button>
+      </form>
+      <span class="status-pill" id="modeMeta">Web</span>
       <span class="spacer"></span>
-      <div class="viewport" role="group" aria-label="Viewport width">
-        <button id="desktop" aria-pressed="true">Desktop</button>
-        <button id="mobile" aria-pressed="false">Mobile</button>
+      <span class="status-pill">privacy-first · self-hosted</span>
+    </header>
+
+    <!-- SEARCH -->
+    <section class="view" id="view-search">
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <div class="panel-body">
+              <div class="searchbar">
+                <input type="search" id="q" name="q" placeholder="Search the web, the local index, images, videos…" aria-label="Search query" autocomplete="off" />
+                <button class="btn primary" id="btnSearch">Search</button>
+              </div>
+              <div class="chips" aria-label="Query operators">
+                <button class="chip" data-token="site:" title="Limit results to one domain">site:</button>
+                <button class="chip" data-token="filetype:pdf" title="Prefer PDF documents">filetype:pdf</button>
+                <button class="chip" data-token="NOT:" title="Hard-exclude a term">NOT:</button>
+                <button class="chip" data-token="after:2025-01-01" title="Recency boundary">after:</button>
+                <button class="chip" data-token="price:" title="Price bound for shopping queries">price:</button>
+              </div>
+              <div class="examples" id="examples" aria-label="Example queries"></div>
+              <div class="saved" id="savedSearches" aria-label="Saved searches"></div>
+              <div class="row" style="margin-top:12px">
+                <div class="field" style="max-width:150px"><label for="limit">Limit</label><input id="limit" name="limit" type="number" min="1" max="100" value="20" autocomplete="off" /></div>
+                <div class="segmented" role="group" aria-label="Search mode">
+                  <button data-mode="web" aria-pressed="true">Web</button>
+                  <button data-mode="fast" aria-pressed="false">Fast</button>
+                  <button data-mode="images" aria-pressed="false">Images</button>
+                  <button data-mode="videos" aria-pressed="false">Videos</button>
+                  <button data-mode="news" aria-pressed="false">News</button>
+                  <button data-mode="shopping" aria-pressed="false">Shop</button>
+                </div>
+              </div>
+              <div id="searchNotice" class="notice" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Results</h2><span class="meta" id="pageMeta">—</span></div>
+            <div id="results"><div class="notice">Enter a query to begin.</div></div>
+            <div class="pager">
+              <button class="btn" id="btnPrev" disabled>← Previous</button>
+              <button class="btn" id="btnNext" disabled>Next →</button>
+              <span class="meta">stable pagination via snapshot_id</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h2>Reasoning trace</h2><span class="meta">/intent · /analyze · /inspect · …</span></div>
+            <div id="reasonNotice" class="notice" aria-live="polite"></div>
+            <div id="reasoning"><div class="notice">Run a Web search to populate introspection.</div></div>
+          </div>
+        </div>
       </div>
-      <button class="btn" id="open">Open screen ↗</button>
-    </div>
-    <div class="stage">
-      <div class="frame-wrap" id="wrap">
-        <iframe id="frame" title="Selected IntentForge screen" src="01-search.html"></iframe>
+    </section>
+
+    <!-- GOALS -->
+    <section class="view" id="view-goals" hidden>
+      <div class="stepper" id="goalSteps" aria-label="Goal progress"></div>
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h2>Create a goal</h2><span class="meta" id="goalId">—</span></div>
+            <div class="panel-body">
+              <div class="field"><label for="goalInput">Goal</label><input id="goalInput" name="goal" placeholder="e.g. learn distributed systems…" autocomplete="off" /></div>
+              <button class="btn primary" id="btnCreate">Create &amp; get questions</button>
+              <div id="goalNotice" class="notice" aria-live="polite"></div>
+              <div id="questions" style="margin-top:14px"></div>
+              <button class="btn" id="btnSubmitAnswers" style="margin-top:8px">Submit answers → roadmap</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Roadmap</h2><span class="meta" id="roadmapNotice" aria-live="polite"></span></div>
+            <div class="panel-body" id="roadmap"><div class="notice">Create a goal or use quick roadmap.</div></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h2>Quick roadmap</h2><span class="meta">one shot</span></div>
+            <div class="panel-body">
+              <div class="field"><label for="quickInput">Goal</label><input id="quickInput" name="quick_goal" placeholder="build a rust web framework…" autocomplete="off" /></div>
+              <button class="btn primary" id="btnQuick">Generate now</button>
+              <div id="quickNotice" class="notice" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Load goal</h2><span class="meta">by id</span></div>
+            <div class="panel-body">
+              <div class="field"><label for="goalLookup">Goal ID</label><input id="goalLookup" name="goal_id" placeholder="goal_0001…" autocomplete="off" /></div>
+              <button class="btn" id="btnLoadGoal">Load</button>
+              <button class="btn" id="btnLeaderboard" style="margin-left:6px">Leaderboard</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Leaderboard</h2></div>
+            <div id="leaderboard"><div class="notice">Load leaderboard to see goals.</div></div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="notice"><b>STATIC DESIGN ARTIFACT</b> · Generated by Google Stitch from the IntentForge API brief. Screens are layout prototypes, not wired to the live gateway.</div>
+    </section>
+
+    <!-- API CONSOLE -->
+    <section class="view" id="view-api" hidden>
+      <div class="panel">
+        <div class="panel-head"><h2>Endpoints</h2><span class="meta">click to load a request</span></div>
+        <div class="panel-body" id="endpointList"></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Request</h2><span class="meta">same-origin → gateway</span></div>
+          <div class="panel-body">
+            <div class="row">
+              <div class="field" style="max-width:120px"><label for="apiMethod">Method</label><select id="apiMethod" name="method"><option>GET</option><option>POST</option></select></div>
+              <div class="field"><label for="apiPath">Path</label><input id="apiPath" name="path" value="/search" autocomplete="off" spellcheck="false" /></div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <div class="field"><label for="apiQuery">q</label><input id="apiQuery" name="q" value="python web framework" autocomplete="off" /></div>
+              <div class="field" style="max-width:120px"><label for="apiLimit">limit</label><input id="apiLimit" name="limit" type="number" value="5" autocomplete="off" /></div>
+            </div>
+            <div class="field" style="margin-top:12px"><label for="apiBody">JSON body (POST only)</label><textarea id="apiBody" name="body" spellcheck="false"></textarea></div>
+            <button class="btn primary" id="btnApiSend">Send request</button>
+            <div id="apiNotice" class="notice" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Response</h2><button class="btn" id="btnCopyResponse" disabled>Copy JSON</button></div>
+          <pre class="response" id="apiResponse">No request sent.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATUS -->
+    <section class="view" id="view-status" hidden>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Gateway</h2><button class="btn" id="btnPing">Refresh health</button></div>
+          <div class="panel-body">
+            <div class="field"><label>API base</label><code id="apiBaseText">/api</code></div>
+            <div class="field"><label>Anonymous owner (this browser)</label><code id="ownerText">—</code></div>
+            <div class="field"><label for="apiKeyInput">API key (session only)</label><input id="apiKeyInput" name="api_key" type="password" autocomplete="off" spellcheck="false" placeholder="optional — leave blank for anonymous goals" /></div>
+            <button class="btn" id="btnClearKey">Clear key</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Request log</h2><button class="btn" id="btnClearLog">Clear</button></div>
+          <div class="panel-body log" id="logs">no requests yet</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-body notice">Goals use a browser-generated anonymous owner ID. No API key is required unless you intentionally add one above. Keys are held in session storage only and never written to this repository.</div>
+      </div>
+    </section>
   </main>
 </div>
-
-<script>
-  const screens = [
-    { file: "app.html", name: "Live Console (API connected)", desc: "Real search, goals, API console and status" },
-    { file: "01-search.html", name: "Search & Reasoning Inspector", desc: "Query, operator chips, results, intent/spell/geo rail" },
-    { file: "02-media.html", name: "Media & Verticals", desc: "Images, videos, news and shopping surfaces" },
-    { file: "03-goals.html", name: "Goals Engine & Roadmaps", desc: "Create, answer, phased roadmap, leaderboard" },
-    { file: "04-api.html", name: "Developer API Console", desc: "Endpoint explorer, request/response, operators" },
-    { file: "05-settings.html", name: "Node Settings & Diagnostics", desc: "Backend, tunnel, cache, rate limits, theme" }
-  ];
-  const list = document.getElementById("screens");
-  const frame = document.getElementById("frame");
-  const wrap = document.getElementById("wrap");
-  const title = document.getElementById("title");
-  const counter = document.getElementById("counter");
-  let current = 0;
-
-  screens.forEach((s, i) => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.className = "screen-btn";
-    b.innerHTML = `<span class="num">${String(i + 1).padStart(2, "0")}</span><span><span class="screen-name">${s.name}</span><span class="screen-desc">${s.desc}</span></span>`;
-    b.addEventListener("click", () => select(i));
-    li.appendChild(b);
-    list.appendChild(li);
-  });
-
-  function select(i, persist = true) {
-    current = (i + screens.length) % screens.length;
-    const s = screens[current];
-    frame.src = s.file;
-    title.textContent = s.name;
-    counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(screens.length).padStart(2, "0")}`;
-    [...list.querySelectorAll("button")].forEach((b, n) => b.setAttribute("aria-current", n === current ? "true" : "false"));
-    if (persist) localStorage.setItem("if-stitch-screen", String(current));
-  }
-
-  document.getElementById("open").addEventListener("click", () => window.open(screens[current].file, "_blank", "noopener"));
-  const desktop = document.getElementById("desktop");
-  const mobile = document.getElementById("mobile");
-  function viewport(mode) {
-    wrap.classList.toggle("mobile", mode === "mobile");
-    desktop.setAttribute("aria-pressed", String(mode !== "mobile"));
-    mobile.setAttribute("aria-pressed", String(mode === "mobile"));
-    localStorage.setItem("if-stitch-viewport", mode);
-  }
-  desktop.addEventListener("click", () => viewport("desktop"));
-  mobile.addEventListener("click", () => viewport("mobile"));
-
-  document.addEventListener("keydown", (e) => {
-    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-    if (/^[1-6]$/.test(e.key)) select(Number(e.key) - 1);
-    else if (e.key === "ArrowDown") select(current + 1);
-    else if (e.key === "ArrowUp") select(current - 1);
-  });
-
-  const saved = Number(localStorage.getItem("if-stitch-screen"));
-  select(Number.isInteger(saved) && saved >= 0 && saved < screens.length ? saved : 0, false);
-  viewport(localStorage.getItem("if-stitch-viewport") || "desktop");
-</script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/app.js"></script>
 </body>
 </html>

@@ -30,6 +30,43 @@ async function guard(btn, fn) {
   try { return await fn(); } finally { btn.disabled = false; }
 }
 
+let toastTimer;
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+const EXAMPLES = [
+  ['rust web framework', 'Rust frameworks'],
+  ['python web framework NOT:django', 'Operators'],
+  ['how a battery works', 'Explanation'],
+  ['site:arxiv.org transformers', 'Academic'],
+  ['best mechanical keyboard under 10000', 'Shopping']
+];
+const SAVED_KEY = 'intentforge-saved-searches';
+const savedSearches = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; } };
+function saveSearch(q) {
+  const list = savedSearches().filter(x => x !== q);
+  list.unshift(q);
+  localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 6)));
+  renderSaved();
+  toast('Saved to this browser');
+}
+function renderExamples() {
+  $('examples').innerHTML = '<span class="eyebrow">Try</span>' + EXAMPLES.map(([q, label]) =>
+    `<button type="button" data-example="${esc(q)}">${esc(label)}</button>`).join('');
+}
+function renderSaved() {
+  const list = savedSearches();
+  $('savedSearches').innerHTML = '<span class="eyebrow">Saved</span>' +
+    (list.length ? list.map(q => `<button type="button" data-saved="${esc(q)}">${esc(q.slice(0, 42))}</button>`).join('') : '<span class="badge">none yet</span>') +
+    '<button type="button" class="clear" data-action="save">+ save current</button>' +
+    (list.length ? '<button type="button" class="clear" data-action="clear">clear</button>' : '');
+}
+
 function syncUrl() {
   const u = new URL(location.href);
   u.searchParams.set('view', currentView);
@@ -109,6 +146,7 @@ function showView(name) {
   document.querySelectorAll('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'));
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== `view-${name}`);
   $('view-name').textContent = ({ search: 'Search', goals: 'Goals', api: 'API Console', status: 'Status' })[name];
+  if (name === 'goals') renderGoalSteps();
   syncUrl();
 }
 
@@ -237,19 +275,42 @@ const INTROSPECTION = [
   ['Intent', '/intent'], ['Spellcheck', '/spellcheck'], ['Analyze', '/analyze'],
   ['Inspect', '/inspect'], ['Geolocate', '/geolocate'], ['Video', '/video']
 ];
+function line(label, value) {
+  return `<div class="line"><span>${esc(label)}</span><span>${esc(value ?? '—')}</span></div>`;
+}
+function items(label, arr, accent = false) {
+  const values = Array.isArray(arr) ? arr : [];
+  return values.length
+    ? `<div class="line"><span>${esc(label)}</span><span></span></div><div class="items">${values.map(v => `<i${accent ? ' class="accent"' : ''}>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</i>`).join('')}</div>`
+    : '';
+}
+function summaryFor(name, d) {
+  if (!d || typeof d !== 'object') return `<div class="summary">${line('response', String(d))}</div>`;
+  const b = v => v === true ? 'yes' : v === false ? 'no' : String(v ?? '—');
+  switch (name) {
+    case 'Intent': return `<div class="summary">${line('category', d.category)}${line('intent', d.intent)}${line('confidence', d.confidence)}${line('local intent', b(d.local_intent))}${line('contrastive', b(d.contrastive_framing))}${items('constraints', d.constraints, true)}${items('expanded', d.expanded_queries)}</div>`;
+    case 'Spellcheck': return `<div class="summary">${line('changed', b(d.changed))}${line('corrected', d.corrected)}${items('corrections', (d.corrections || []).map(c => typeof c === 'object' ? `${c.original || c.from || c.word || ''} → ${c.correction || c.to || c.suggestion || ''}` : c), true)}</div>`;
+    case 'Analyze': return `<div class="summary">${line('contrastive', b(d.contrastive_framing))}${items('exclusions', d.exclusions, true)}${items('manner qualifiers', d.manner_qualifiers)}${items('declined', d.declined)}</div>`;
+    case 'Geolocate': return `<div class="summary">${line('city', d.resolved?.city)}${line('country', d.resolved?.country)}${line('source', d.source)}${line('local intent', b(d.local_intent))}${line('explicit', b(d.explicit_location))}</div>`;
+    case 'Video': return `<div class="summary">${line('video intent', b(d.video_intent))}${line('pins non-video', b(d.would_pin_non_video_sources))}${items('markers', d.video_intent_markers, true)}</div>`;
+    default: return `<div class="summary">${line('query', d.query)}${line('intent', d.intent?.intent || d.intent)}${line('category', d.category)}${items('constraints', d.applied_constraints || d.constraints, true)}${line('applied', Array.isArray(d.applied_constraints) ? d.applied_constraints.join(', ') : '—')}</div>`;
+  }
+}
 async function runIntrospection(q) {
   $('reasoning').innerHTML = INTROSPECTION.map(([name]) =>
-    `<details class="inspect"><summary>${esc(name)} · loading…</summary><pre>waiting</pre></details>`).join('');
+    `<details class="inspect"><summary>${esc(name)} · loading…</summary><div class="summary">working…</div><pre>waiting</pre></details>`).join('');
   await Promise.all(INTROSPECTION.map(async ([name, path], idx) => {
     try {
       const { data, ms: elapsed } = await request(path, { query: { q } });
       const d = [...$('reasoning').querySelectorAll('details')][idx];
       d.querySelector('summary').textContent = `${name} · ${ms(elapsed)}`;
+      d.querySelector('.summary').innerHTML = summaryFor(name, data);
       d.querySelector('pre').textContent = JSON.stringify(data, null, 2);
     } catch (e) {
       const d = [...$('reasoning').querySelectorAll('details')][idx];
       d.querySelector('summary').textContent = `${name} · error ${e.status || ''}`;
-      d.querySelector('pre').textContent = e.message;
+      d.querySelector('.summary').innerHTML = `<div class="summary">${line('error', e.message)}</div>`;
+      d.querySelector('pre').textContent = e.data ? JSON.stringify(e.data, null, 2) : e.message;
     }
   }));
 }
@@ -257,6 +318,14 @@ async function runIntrospection(q) {
 /* ---------- goals ---------- */
 let currentQuestions = [];
 let currentGoalId = null;
+function renderGoalSteps(active = currentGoalId && $('roadmap')?.innerText.trim() ? 3 : currentQuestions.length ? 2 : 1) {
+  const steps = [['1', 'Create'], ['2', 'Answer'], ['3', 'Roadmap']];
+  $('goalSteps').innerHTML = steps.map(([n, label], i) => {
+    const at = i + 1;
+    const cls = at < active ? 'done' : at === active ? 'on' : '';
+    return `<span class="step ${cls}"><b>${n}</b>${label}</span>`;
+  }).join('');
+}
 
 $('btnCreate').addEventListener('click', () => guard($('btnCreate'), createGoal));
 $('btnSubmitAnswers').addEventListener('click', () => guard($('btnSubmitAnswers'), submitAnswers));
@@ -280,6 +349,8 @@ async function createGoal() {
     </div>`).join('') || '<div class="notice">No questions returned.</div>';
     $('roadmap').innerHTML = '';
     notice('goalNotice', `Created ${data.goal_id} · ${currentQuestions.length} questions`, 'ok');
+    renderGoalSteps(2);
+    toast('Questions ready');
   } catch (e) { notice('goalNotice', e.message, 'error'); }
 }
 
@@ -293,6 +364,8 @@ async function submitAnswers() {
     const { data } = await request(`/goals/${encodeURIComponent(currentGoalId)}/answers`, { method: 'POST', body: { answers } });
     renderRoadmap(data);
     notice('roadmapNotice', 'Roadmap ready', 'ok');
+    renderGoalSteps(3);
+    toast('Roadmap generated');
   } catch (e) { notice('roadmapNotice', e.message, 'error'); }
 }
 
@@ -306,6 +379,8 @@ async function quickGoal() {
     $('goalId').textContent = data.goal_id;
     renderRoadmap(data);
     notice('quickNotice', `Roadmap ready · ${data.goal_id}`, 'ok');
+    renderGoalSteps(3);
+    toast('Roadmap generated');
   } catch (e) { notice('quickNotice', e.message, 'error'); }
 }
 
@@ -317,6 +392,7 @@ async function loadGoal() {
     currentGoalId = id;
     renderRoadmap(data);
     notice('goalNotice', `Loaded ${id}`, 'ok');
+    renderGoalSteps(3);
   } catch (e) { notice('goalNotice', e.message, 'error'); }
 }
 
@@ -353,22 +429,33 @@ function renderRoadmap(data) {
 
 /* ---------- API console ---------- */
 const ENDPOINTS = [
-  ['GET', '/search'], ['GET', '/search/fast'], ['GET', '/images'], ['GET', '/videos'],
-  ['GET', '/news'], ['GET', '/shopping'], ['GET', '/spellcheck'], ['GET', '/analyze'],
-  ['GET', '/inspect'], ['GET', '/geolocate'], ['GET', '/intent'], ['GET', '/video'],
-  ['POST', '/goals'], ['POST', '/goals/quick'], ['POST', '/goals/:goal_id/answers'],
-  ['GET', '/goals/:goal_id'], ['GET', '/goals/leaderboard']
+  ['GET', '/search', 'Full ranked web search'], ['GET', '/search/fast', 'Local index only'],
+  ['GET', '/images', 'Image search'], ['GET', '/videos', 'Video search'],
+  ['GET', '/news', 'News search'], ['GET', '/shopping', 'Product offers'],
+  ['GET', '/spellcheck', 'Query corrections'], ['GET', '/analyze', 'Negation decisions'],
+  ['GET', '/inspect', 'Full reasoning trace'], ['GET', '/geolocate', 'Local-intent resolution'],
+  ['GET', '/intent', 'Intent classification'], ['GET', '/video', 'Video-source decisions'],
+  ['POST', '/goals', 'Create goal + questions'], ['POST', '/goals/quick', 'One-shot roadmap'],
+  ['POST', '/goals/:goal_id/answers', 'Submit answers → roadmap'],
+  ['GET', '/goals/:goal_id', 'Load a goal'], ['GET', '/goals/leaderboard', 'All goals']
 ];
-$('endpointList').innerHTML = ENDPOINTS.map(([m, p]) =>
-  `<button class="chip" data-endpoint="${esc(p)}" data-method="${m}">${m} ${esc(p)}</button>`).join(' ');
+$('endpointList').innerHTML = ENDPOINTS.map(([m, p, desc]) =>
+  `<button class="chip" title="${esc(desc)}" data-endpoint="${esc(p)}" data-method="${m}">${m} ${esc(p)}</button>`).join(' ');
 document.querySelectorAll('[data-endpoint]').forEach(b => b.addEventListener('click', () => {
   $('apiMethod').value = b.dataset.method;
   $('apiPath').value = b.dataset.endpoint;
   $('apiBody').value = b.dataset.method === 'POST' ? '{\n  "goal": "learn distributed systems"\n}' : '';
   $('apiResponse').textContent = '';
+  $('btnCopyResponse').disabled = true;
   notice('apiNotice', '');
 }));
 $('btnApiSend').addEventListener('click', () => guard($('btnApiSend'), sendApi));
+let lastResponse = '';
+$('btnCopyResponse').addEventListener('click', async () => {
+  if (!lastResponse) return;
+  try { await navigator.clipboard.writeText(lastResponse); toast('Response copied'); }
+  catch { toast('Clipboard unavailable'); }
+});
 
 async function sendApi() {
   const method = $('apiMethod').value;
@@ -388,10 +475,14 @@ async function sendApi() {
     if (q) query.q = q;
     if (limit) query.limit = Number(limit);
     const { data, ms: elapsed, status } = await request(path, { method, body, query });
-    $('apiResponse').textContent = JSON.stringify(data, null, 2);
+    lastResponse = JSON.stringify(data, null, 2);
+    $('apiResponse').textContent = lastResponse;
+    $('btnCopyResponse').disabled = false;
     notice('apiNotice', `${status} · ${ms(elapsed)}`, 'ok');
   } catch (e) {
-    $('apiResponse').textContent = e.data ? JSON.stringify(e.data, null, 2) : e.message;
+    lastResponse = e.data ? JSON.stringify(e.data, null, 2) : e.message;
+    $('apiResponse').textContent = lastResponse;
+    $('btnCopyResponse').disabled = false;
     notice('apiNotice', `${e.status || 'ERR'} · ${e.message}`, 'error');
   }
 }
@@ -420,7 +511,40 @@ async function ping() {
   }
 }
 
+renderExamples();
+renderSaved();
+$('examples').addEventListener('click', e => {
+  const b = e.target.closest('button[data-example]');
+  if (!b) return;
+  showView('search');
+  $('q').value = b.dataset.example;
+  guard($('btnSearch'), () => runSearch(true));
+});
+$('savedSearches').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.saved) {
+    $('q').value = b.dataset.saved;
+    guard($('btnSearch'), () => runSearch(true));
+  } else if (b.dataset.action === 'save') {
+    const q = $('q').value.trim();
+    if (q) saveSearch(q); else toast('Type a query first');
+  } else if (b.dataset.action === 'clear') {
+    localStorage.removeItem(SAVED_KEY);
+    renderSaved();
+    toast('Saved searches cleared');
+  }
+});
+$('globalSearchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('globalQ').value.trim();
+  if (!q) return;
+  showView('search');
+  $('q').value = q;
+  guard($('btnSearch'), () => runSearch(true));
+});
 showView('search');
+renderGoalSteps(1);
 const initialView = params.get('view');
 if (['search', 'goals', 'api', 'status'].includes(initialView)) showView(initialView);
 const initialMode = params.get('mode');
