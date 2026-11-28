@@ -156,34 +156,21 @@ spacing:
 
 ## Brand & Style
 
-This design system delivers an environment of rigorous focus, computational transparency, and high cognitive ergonomics for technical researchers, intelligence analysts, and systems engineers. The aesthetic merges the unyielding density and clarity of an advanced developer console with the typographic and optical refinement of modern data-dense operating systems.
+This design system defines the IntentForge interface tokens and component rules. The YAML frontmatter is the authoritative token source.
 
-- **Audience:** Engineers, security researchers, and systems architects conducting deep intent discovery, cross-vector analysis, and local-versus-remote indexed exploration.
-- **Atmosphere:** Calm, dark, terminal-adjacent, and strictly functional. The interface acts as an invisible lens over complex indices, surfacing provenance, latency metrics, and syntax execution states without visual noise.
-- **Design Movement:** High-density utilitarian minimalism with structural border framing. The layout rejects floating decorative cards, rounded SaaS playfulness, pastel gradients, and illustrative marketing fluff. Visual hierarchy is established via semantic line weights, monospaced metadata anchoring, tight geometric alignment, and restrained tactical neon accents against ink-depth backdrops.
+- **Audience:** Engineers, security researchers, and systems architects.
+- **Posture:** Dense, dark, terminal-adjacent, and functional. Establish hierarchy with borders, typographic scale and spacing — not decorative cards, gradients or illustrations.
 
 ## Colors
 
-The color architecture is built around absolute dark-canvas stability, relying on cold ink depths to maximize focus during extended query sessions while preserving contrast for fine micro-data.
+Use only the tokens in the YAML frontmatter above. There is no second palette.
 
-- **Canvas & Structural Layers:**
-  - Base Viewport Canvas: `#0B0F17` (Deep Obsidian Ink)
-  - Surface Panel / Card Background: `#141B2D`
-  - Elevated Popover / Context Menu Layer: `#1A233A`
-  - Structural Borders & Grids: `#222F4C` (Crisp 1px baseline structural boundary)
-- **Foreground & Text Contrast:**
-  - Text Primary: `#F1F5F9` (Strict high-readability foreground for payload outputs, operators, and primary data)
-  - Text Muted: `#94A3B8` (Descriptions, passive labels, parameter keys)
-  - Text Subtle / Code Structural: `#64748B` (Brackets, structural dividers, inactive query operators)
-- **Tactical & Functional Accents:**
-  - Primary Action / Search Execution Accent: `#00E5B3` (Restrained tactical teal used exclusively for primary affirmative states, focused query inputs, and critical intent highlights)
-  - Data Visualization & Graph Relations: `#38BDF8` (Cyan for telemetry curves and cross-reference links)
-  - Warning / Memory Pressure: `#F59E0B` (Amber for uncommitted filters and cold caches)
-- **Provenance & Telemetry Badges:**
-  - Local Vector Index: Foreground `#10B981`, surface tint `rgba(16, 185, 129, 0.12)`, border `#047857`
-  - Web Index Node: Foreground `#38BDF8`, surface tint `rgba(14, 165, 233, 0.12)`, border `#0EA5E9`
-  - Cached Engine State: Foreground `#A78BFA`, surface tint `rgba(139, 92, 246, 0.12)`, border `#8B5CF6`
-  - Hardware Execution / Alert: Foreground `#EF4444`, surface tint `rgba(239, 68, 68, 0.12)`, border `#991B1B`
+- Canvas: `background` / `surface` (`#0f131c`)
+- Panels: `surface-container-low` / `surface-container` (`#181c24` / `#1c2028`)
+- Borders: `outline-variant` (`#3b4a43`)
+- Text: `on-surface` / `on-surface-variant` (`#dfe2ee` / `#bacac2`)
+- Accents: `primary-container` (`#00e5b3`), `primary` (`#6fffd1`), `secondary` (`#7bd0ff`), `tertiary-container` (`#ffbe6d`)
+- Status colors must come from the exported `error`, `primary`, `secondary` and `tertiary` tokens only.
 
 ## Typography
 

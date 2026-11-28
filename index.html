@@ -12,6 +12,7 @@
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to content</a>
+<span id="viewAnnounce" class="sr-only" aria-live="polite"></span>
 <div class="shell">
   <aside class="rail">
     <div class="brand">
@@ -30,7 +31,7 @@
     </div>
   </aside>
 
-  <main class="main" id="main-content">
+  <main class="main" id="main-content" tabindex="-1">
     <header class="topbar">
       <h1 id="view-name">Search</h1>
       <form class="global-search" id="globalSearchForm" role="search">
@@ -52,15 +53,15 @@
                 <input type="search" id="q" name="q" placeholder="Search the web, the local index, images, videos…" aria-label="Search query" autocomplete="off" />
                 <button class="btn primary" id="btnSearch">Search</button>
               </div>
-              <div class="chips" aria-label="Query operators">
+              <div class="chips" role="group" aria-label="Query operators">
                 <button class="chip" data-token="site:" title="Limit results to one domain">site:</button>
                 <button class="chip" data-token="filetype:pdf" title="Prefer PDF documents">filetype:pdf</button>
                 <button class="chip" data-token="NOT:" title="Hard-exclude a term">NOT:</button>
                 <button class="chip" data-token="after:2025-01-01" title="Recency boundary">after:</button>
                 <button class="chip" data-token="price:" title="Price bound for shopping queries">price:</button>
               </div>
-              <div class="examples" id="examples" aria-label="Example queries"></div>
-              <div class="saved" id="savedSearches" aria-label="Saved searches"></div>
+              <div class="examples" id="examples" role="group" aria-label="Example queries"></div>
+              <div class="saved" id="savedSearches" role="group" aria-label="Saved searches"></div>
               <div class="row" style="margin-top:12px">
                 <div class="field" style="max-width:150px"><label for="limit">Limit</label><input id="limit" name="limit" type="number" min="1" max="100" value="20" autocomplete="off" /></div>
                 <div class="segmented" role="group" aria-label="Search mode">
@@ -99,7 +100,7 @@
 
     <!-- GOALS -->
     <section class="view" id="view-goals" hidden>
-      <div class="stepper" id="goalSteps" aria-label="Goal progress"></div>
+      <div class="stepper" id="goalSteps" role="group" aria-label="Goal progress"></div>
       <div class="grid-2">
         <div>
           <div class="panel">
@@ -180,9 +181,9 @@
         <div class="panel">
           <div class="panel-head"><h2>Gateway</h2><button class="btn" id="btnPing">Refresh health</button></div>
           <div class="panel-body">
-            <div class="field"><label>API base</label><code id="apiBaseText">/api</code></div>
-            <div class="field"><label>Anonymous owner (this browser)</label><code id="ownerText">—</code></div>
-            <div class="field"><label for="apiKeyInput">API key (session only)</label><input id="apiKeyInput" name="api_key" type="password" autocomplete="off" spellcheck="false" placeholder="optional — leave blank for anonymous goals" /></div>
+            <div class="field"><span class="field-label">API base</span><code id="apiBaseText">/api</code></div>
+            <div class="field"><span class="field-label">Anonymous owner (this browser)</span><code id="ownerText">—</code></div>
+            <div class="field"><label for="apiKeyInput">API key (session only)</label><input id="apiKeyInput" name="api_key" type="password" autocomplete="off" spellcheck="false" placeholder="required for Shopping; optional for goals" /></div>
             <button class="btn" id="btnClearKey">Clear key</button>
           </div>
         </div>
@@ -192,7 +193,7 @@
         </div>
       </div>
       <div class="panel">
-        <div class="panel-body notice">Goals use a browser-generated anonymous owner ID. No API key is required unless you intentionally add one above. Keys are held in session storage only and never written to this repository.</div>
+        <div class="panel-body notice">Goals use a browser-generated anonymous owner ID. An API key is required for Shopping and other gated endpoints, held in session storage only and never written to this repository.</div>
       </div>
     </section>
   </main>
