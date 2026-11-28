@@ -113,8 +113,9 @@ async function request(path, { method = 'GET', body, query = {}, anon = true } =
       if (log.length > 40) log.shift();
       renderLog();
       if (!res.ok) {
-        const msg = data && typeof data === 'object' ? (data.message || data.error || res.statusText) : raw.slice(0, 120);
-        const err = new Error(msg || `HTTP ${res.status}`);
+        const msg = data && typeof data === 'object' ? (data.message || data.error || '') : '';
+        const fallback = [502, 503, 504].includes(res.status) ? `Gateway temporarily unavailable (${res.status})` : `HTTP ${res.status}`;
+        const err = new Error(msg || fallback);
         err.status = res.status; err.data = data;
         throw err;
       }
@@ -210,7 +211,7 @@ async function runSearch(reset) {
     syncUrl();
   } catch (e) {
     $('results').innerHTML = '';
-    notice('searchNotice', `${e.status ? `HTTP ${e.status}: ` : ''}${e.message}`, 'error');
+    notice('searchNotice', e.status && e.message.startsWith(`HTTP ${e.status}`) ? e.message : `${e.status ? `HTTP ${e.status}: ` : ''}${e.message}`, 'error');
     $('pageMeta').textContent = '—';
   }
 }
@@ -253,7 +254,7 @@ function renderVertical(data, kind) {
   }
   if (kind === 'images') {
     box.innerHTML = `<div class="cards">${rows.map(r => `<div class="card">
-      <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(r.thumbnail_url || r.image_url || '')}" alt="" width="320" height="128" loading="lazy" onerror="this.style.display='none'"></a>
+      <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.title)}"><img src="${esc(r.thumbnail_url || r.image_url || '')}" alt="${esc(r.title)}" width="320" height="112" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"></a>
       <div class="body"><h3><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a></h3><p>${esc(hostOf(r.url))}</p></div>
     </div>`).join('')}</div>`;
   } else if (kind === 'videos') {

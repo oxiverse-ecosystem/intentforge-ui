@@ -132,12 +132,12 @@ h1, h2, h3 { text-wrap: balance; scroll-margin-top: 76px; }
 .pager { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
 .pager .meta { color: var(--outline); font: 10px var(--mono); margin-left: auto; }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%, 190px),1fr)); gap: 10px; }
 .card { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
-.card img { width: 100%; height: 128px; object-fit: cover; background: var(--surface-2); display: block; }
+.card img { width: 100%; height: 112px; object-fit: cover; background: var(--surface-2); display: block; }
 .card .body { padding: 10px; }
-.card h3 { font-size: 12px; margin: 0 0 5px; line-height: 1.4; }
-.card p { font-size: 11px; color: var(--muted); margin: 0; }
+.card h3 { font-size: 12px; margin: 0 0 5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card p { font-size: 11px; color: var(--muted); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .news-item { padding: 11px 14px; border-bottom: 1px solid var(--line); }
 .news-item:last-child { border-bottom: 0; }
 .news-item h3 { margin: 0; font-size: 13px; }
@@ -240,4 +240,9 @@ pre.response { margin: 0; padding: 12px; background: var(--bg); overflow: auto; 
 @media (max-width: 760px) {
   .global-search { flex: 1 1 100%; max-width: none; order: 3; }
   .stepper .step { padding: 4px 8px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .card img { height: 82px; }
+  .card .body { padding: 8px; }
+  .card h3 { font-size: 11px; line-height: 1.35; }
+  .card p { font-size: 10px; }
 }
